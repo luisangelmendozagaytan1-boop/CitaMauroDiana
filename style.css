@@ -1,0 +1,451 @@
+/*================================================================================
+  VARIABLES GLOBALES Y ESTILOS BASE
+================================================================================*/
+:root{
+    --bg:#0f172a;               /* Color de fondo principal */
+    --floor:#0b1220;            /* Color del suelo */
+    --accent:#ff6b81;           /* Color principal de los palitos (ROSA/ACENTO) */
+
+    /* Variables de Proporción del Monito */
+    --mono-body-height: 50px;   /* Altura del TRONCO */
+    --head-size: 50px;          /* Diámetro de la cabeza */
+    --neck-offset: 6px;         /* Espacio de 'cuello' entre cabeza y tronco */
+    --line-thickness: 3px;      /* Grosor de todos los palitos */
+    --limb-length: 40px;        /* Longitud para brazos y piernas */
+}
+*{box-sizing:border-box}
+
+/* Estilos de la página y el escenario (Floor) */
+body{
+    margin:0; min-height:100vh;
+    background:linear-gradient(180deg,var(--bg) 0%,#081029 60%);
+    font-family:Inter, system-ui, sans-serif; color:#e6eef8;
+    overflow: hidden;
+}
+
+/* ==============================================
+   Contenedor general para el layout (stage)
+   - mantiene los monitos en la parte inferior y el contenido centrado
+   ============================================== */
+.stage{
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: grid;
+    place-items: center; /* centra todo vertical y horizontalmente */
+    background: linear-gradient(180deg,var(--bg) 0%,#081029 60%);
+}
+
+/* Floor: zona de monitos */
+.floor{
+    height:140px;
+    background:linear-gradient(180deg,var(--floor),#031023);
+    border-radius:20px;
+    display:flex; align-items:flex-end; 
+    justify-content: flex-start;
+    padding-bottom:18px; box-shadow:0 10px 30px rgba(2,6,23,0.6);
+    width: fit-content; padding-left: 30px; padding-right: 30px;
+    justify-self: start;
+    position: absolute;
+    left: 30px;
+    bottom: 30px;
+}
+.dancers{
+    display:flex; gap:20px; align-items:flex-end;
+    justify-content: flex-start; 
+}
+
+/*================================================================================
+  AJUSTE CLAVE: Contenedor principal de la propuesta (#proposal-container)
+  - centrar absolutamente en pantalla y usar flex para alinear #cita-box y #options-container
+================================================================================*/
+#proposal-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* centra los hijos horizontalmente (ancho compartido) */
+    justify-content: center;
+    gap: 25px; /* separación entre la caja negra y la rosa */
+    width: 100%; /* permite que los hijos usen margin auto si es necesario */
+    pointer-events: none; /* evita interferir con clicks fuera de los elementos interactivos */
+}
+
+/*================================================================================
+  ESTILOS DE LOS MONITOS
+================================================================================*/
+.monito{
+    /* Altura total: cabeza + cuello + tronco + piernas */
+    height:calc(var(--head-size) + var(--neck-offset) + var(--mono-body-height) + var(--limb-length)); 
+    width:calc(var(--head-size) + var(--limb-length));
+    position:relative;
+    transform-origin:center bottom;
+    pointer-events: none;
+}
+.monito .body{
+    position:absolute;
+    left:50%; transform:translateX(-50%);
+    bottom:var(--limb-length); 
+    width:var(--line-thickness); 
+    height:var(--mono-body-height); 
+    background:var(--accent); 
+    border-radius: 3px;
+    box-shadow:inset -1px -1px 3px rgba(0,0,0,0.08); 
+}
+.monito .head{
+    position:absolute;
+    left:50%; transform:translateX(-50%);
+    bottom: calc(var(--mono-body-height) + var(--limb-length) + var(--neck-offset)); 
+    width:var(--head-size); height:var(--head-size);
+    border-radius:50%; 
+    background-color: var(--accent); 
+    display:flex; align-items:center; justify-content:center;
+    overflow: hidden; 
+    border:4px solid rgba(255,255,255,0.2); 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+.monito .head .face-img {
+    width: 100%; height: 100%;
+    object-fit: cover; 
+    border-radius: 50%; 
+}
+.arm{
+    position:absolute;
+    top:calc(var(--limb-length) + var(--mono-body-height) * 0.3); 
+    left:50%; transform:translateX(-50%); 
+    width:var(--line-thickness); 
+    height:var(--limb-length); 
+    background:var(--accent); 
+    border-radius: 3px;
+    transform-origin:top center; 
+}
+.arm.left{
+    transform:translateX(-50%) rotate(-45deg); 
+}
+.arm.right{
+    transform:translateX(-50%) rotate(45deg); 
+}
+.leg{
+    position:absolute;
+    bottom:0; 
+    left:50%; transform:translateX(-50%); 
+    width:var(--line-thickness); 
+    height:var(--limb-length); 
+    background:var(--accent); 
+    border-radius: 3px;
+    transform-origin:top center; 
+}
+.leg.left{
+    transform:translateX(-50%) rotate(15deg); 
+}
+.leg.right{
+    transform:translateX(-50%) rotate(-15deg); 
+}
+.hat, .face, .smile, .eye { display: none; }
+
+/* Animaciones de los monitos */
+@keyframes jiggleSway{
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-5px) rotate(2deg); }
+}
+@keyframes quickPumpLeft{
+    0%{ transform: translateX(-50%) rotate(-45deg); }
+    50%{ transform: translateX(-50%) rotate(-5deg); } 
+    100%{ transform: translateX(-50%) rotate(-45deg); }
+}
+@keyframes quickPumpRight{
+    0%{ transform: translateX(-50%) rotate(45deg); }
+    50%{ transform: translateX(-50%) rotate(5deg); } 
+    100%{ transform: translateX(-50%) rotate(45deg); }
+}
+@keyframes subtleLegBounce{
+    0%, 100%{ transform: translateX(-50%) rotate(15deg); }
+    50%{ transform: translateX(-50%) rotate(-5deg); }
+}
+@keyframes subtleLegBounceRight{
+    0%, 100%{ transform: translateX(-50%) rotate(-15deg); }
+    50%{ transform: translateX(-50%) rotate(5deg); }
+}
+.monito.dance{animation:jiggleSway 0.4s linear infinite alternate} 
+.monito.dance .arm.left{animation:quickPumpLeft 0.3s linear infinite alternate}
+.monito.dance .arm.right{animation:quickPumpRight 0.3s linear infinite alternate;animation-delay:0.15s} 
+.monito.dance .leg.left{animation:subtleLegBounce 0.4s linear infinite alternate}
+.monito.dance .leg.right{animation:subtleLegBounceRight 0.4s linear infinite alternate;animation-delay:0.2s} 
+.monito:nth-child(1).dance{animation-duration:0.35s}
+.monito:nth-child(2).dance{animation-duration:0.4s}
+.monito:nth-child(3).dance{animation-duration:0.3s}
+
+/*================================================================================
+  ESTILOS DE LA CAJA DE CITA (PREGUNTA)
+================================================================================*/
+#cita-box {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    width: 420px; /* ancho fijo y compartido con opciones */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    pointer-events: auto; /* permitir interacciones dentro */
+}
+#cita-box p {
+    font-size: 24px;
+    font-weight: 500;
+    margin-bottom: 25px;
+    color: #ffdccf;
+    font-family: 'Times New Roman', Times, serif; 
+}
+.buttons-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start; 
+    height: 60px; 
+    gap: 30px;
+}
+.btn {
+    background: var(--accent);
+    border: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 700;
+    transition: background 0.2s, transform 0.12s ease-out; 
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    pointer-events: auto;
+    /* AÑADIR ESTO: Transición para el movimiento y el efecto hover */
+    transition: background 0.2s, transform 0.12s ease-out, left 0.25s ease-out, top 0.25s ease-out; 
+    
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    pointer-events: auto;
+}
+.btn:hover { transform: translateY(-3px); }
+.btn-si:hover { background: #ff4763; }
+.btn-no:hover { background: #d3d3d3; color: #000; }
+
+/*================================================================================
+  PANEL DE OPCIONES (El recuadro rosa) - ÚNICA DEFINICIÓN
+================================================================================*/
+#options-container {
+    display: none; /* oculto hasta mostrar con .show */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 0; /* el gap lo maneja #proposal-container */
+    padding: 25px;
+    background: linear-gradient(180deg, #1b2433, #101621);
+    border: 2px solid var(--accent);
+    border-radius: 20px;
+    width: 350px; /* 👈 EXACTAMENTE MISMO ANCHO QUE #cita-box */
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transition: opacity 0.35s ease, transform 0.32s cubic-bezier(.2,.9,.2,1);
+    pointer-events: auto;
+}
+
+/* Clase que usará tu JS para mostrar las opciones */
+#options-container.show {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Encabezado */
+#options-container h2 {
+    color: #ffb3c1;
+    font-size: 22px;
+    margin: 0 0 12px 0;
+}
+
+/* Botones internos */
+.option-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.18s;
+    width: 90%;
+    max-width: 320px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+}
+.option-btn:hover {
+    background: #ff4763;
+    transform: translateY(-3px);
+}
+
+/* Reglas duplicadas eliminadas; todo en un solo bloque coherente */
+
+/* Contenedor auxiliar (si lo usas) */
+.container {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 100vh;
+}
+
+/*================================================================================
+  ANIMACIONES Y EFECTOS VISUALES
+================================================================================*/
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Corazones o particulas (si las generas via JS) */
+.heart {
+    position: absolute;
+    color: #ff7dbf;
+    font-size: 20px;
+    animation: floatUp 3s linear infinite;
+}
+@keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-150px) scale(1.3); opacity: 0; }
+}
+
+/*================================================================================
+  RESPONSIVE (Ajustes para pantallas pequeñas)
+================================================================================*/
+@media(max-width:520px){
+    :root{
+        --mono-body-height: 60px; 
+        --head-size: 40px;
+        --limb-length: 30px; 
+    }
+    .dancers{gap:10px;}
+    .floor{height:100px; left: 12px; bottom: 12px;}
+    .stage{padding:20px;}
+    #cita-box, #options-container { width: 320px; padding: 20px; }
+    #cita-box p { font-size: 20px; }
+    .btn, .option-btn { padding: 10px 14px; font-size: 15px; }
+}
+
+.killer-text {
+    /* El texto debe estar visualmente centrado en la parte superior, fuera del flujo de #proposal-container */
+    position: absolute;
+    top: 50px; /* Ajusta la altura desde arriba */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5; /* Asegura que esté sobre el fondo pero bajo la caja de cita */
+    pointer-events: none;
+
+    /* Estilos del texto (Ajusta la fuente si usas una diferente) */
+    font-family: 'Times New Roman', Times, serif; /* Sigue la fuente de tu cita-box */
+    font-size: 3em; /* Tamaño grande */
+    letter-spacing: 5px;
+
+    /* **El Efecto Neón para el Texto** (Magenta/Rosa) */
+    color: #ffb3c1; /* Color base neón */
+    text-shadow: 
+        0 0 5px #ffb3c1, 
+        0 0 15px #ffb3c1, 
+        0 0 30px #ff1493, 
+        0 0 60px rgba(255, 20, 147, 0.6);
+}
+
+/* 2. ESTILO BASE PARA LOS MARCOS NEÓN (El Cuadro Negro) */
+.neon-frame-container {
+    position: absolute; /* Para posicionarlos libremente en el stage */
+    width: 200px; /* Tamaño del 'cuadro' base. AJUSTA ESTO */
+    height: 120px; /* Tamaño del 'cuadro' base. AJUSTA ESTO */
+    background-color: #000; /* Fondo negro como lo solicitaste */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 5px; /* Pequeño padding para el borde interior */
+
+    /* **El Efecto Neón para el Marco** (Cyan/Azul) */
+    border: 3px solid #00ffff; /* Borde neón visible */
+    box-shadow: 
+        0 0 5px #00ffff, 
+        0 0 15px #00ffff, 
+        0 0 30px #00ffff, 
+        0 0 60px rgba(0, 255, 255, 0.4); 
+    z-index: 1; /* Bajo la propuesta y el texto */
+    pointer-events: none;
+}
+
+/* 3. POSICIONAMIENTO DE LOS MARCOS (Cuadro superior izquierdo) */
+.left-top-frame {
+    top: 50px; 
+    left: 30px; 
+}
+/* Posicionamiento de otros marcos (si usas el segundo) */
+.right-bottom-frame {
+    bottom: 50px; 
+    right: 30px; 
+    width: 150px; 
+    height: 150px; 
+    border-radius: 50%; /* Puedes hacerlo circular si quieres */
+}
+
+/* 4. ESTILO DE LA FOTOGRAFÍA DENTRO DEL MARCO */
+.killer-photo {
+    width: 100%; 
+    height: 100%;
+    object-fit: cover; 
+    display: block;
+}
+
+/* NUEVA REGLA: Hace que la foto dentro de los círculos sea redonda */
+.killer-photo.circle-photo {
+    border-radius: 50%;
+}
+
+/* 5. SEGUNDO RECTÁNGULO (Debajo del primero) */
+.left-bottom-frame {
+    /* Mismos tamaños que el left-top-frame */
+    width: 200px; 
+    height: 120px; 
+    /* Posicionamiento: 180px debajo del superior */
+    top: 200px; /* 50px (arriba) + 120px (altura) + 30px (separación) = 200px */
+    left: 30px; 
+}
+
+/* 6. CÍRCULO INFERIOR DERECHO (Cambiando el estilo del que ya habías puesto) */
+/* **Nota**: Reemplaza la regla anterior de '.right-bottom-frame' con esta. */
+.right-bottom-circle {
+    width: 150px; 
+    height: 150px; 
+    bottom: 50px; 
+    right: 30px; 
+    border-radius: 50%; /* Hace el marco circular */
+}
+
+/* 7. CÍRCULO SUPERIOR DERECHO (Arriba del círculo inferior) */
+.right-top-circle {
+    width: 150px; 
+    height: 150px; 
+    /* Posicionamiento: 180px arriba del inferior */
+    top: 100px; /* Ajusta este valor para colocarlo donde desees */
+    right: 30px; 
+    border-radius: 50%; /* Hace el marco circular */
+    
+    /* Opcional: Cambiar el color del neón a otro para diferenciarlo */
+    border: 3px solid #ff00ff; /* Neón morado */
+    box-shadow: 
+        0 0 5px #ff00ff, 
+        0 0 15px #ff00ff, 
+        0 0 30px #ff00ff, 
+        0 0 60px rgba(255, 0, 255, 0.4);
+}
+
+/* Si necesitas forzar que el options-container esté exactamente alineado al borde
+   del cita-box cuando uses anchos fluidos puedes descomentar esta regla y usar
+   position: relative en #proposal-container junto con margin: 0 auto en los hijos.
+*/
+
+/* end of CSS */
